@@ -13,8 +13,16 @@ import sys
 import unittest
 
 import dbus
+import gi
 
 import dbusmock
+from dbusmock.templates.notification_daemon import MAIN_IFACE
+
+try:
+    gi.require_version("Notify", "0.7")
+    from gi.repository import GLib, Notify  # pylint: disable=no-name-in-module
+except ValueError:
+    Notify = None
 
 try:
     notify_send_version = subprocess.check_output(["notify-send", "--version"], text=True)
@@ -105,6 +113,60 @@ class TestNotificationDaemon(dbusmock.DBusTestCase):
         notify_proxy.CloseNotification(id_ + 1)
         log = self.p_mock.stdout.read()
         self.assertNotIn(b"NotificationClosed", log)
+
+
+@unittest.skipUnless(Notify, "Notify GObject introspection data not installed")
+class TestNotificationActions(dbusmock.DBusTestCase):
+    """Test a libnotify client with notification actions
+
+    This is an example for testing your application's notifications. Unlike
+    TestNotificationDaemon, it does not need notify-send. It requires PyGObject and the
+    Notify introspection data (``python3-gi`` and ``gir1.2-notify-0.7`` on Debian-based OSes).
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start_session_bus()
+
+    def setUp(self):
+        server = dbusmock.SpawnedMock.spawn_with_template("notification_daemon", {"capabilities": "body actions"})
+        self.addCleanup(server.terminate)
+        self.mock = dbus.Interface(server.obj, dbusmock.MOCK_IFACE)
+
+    def test_action(self):
+        """Inspect a notification and simulate activating its action"""
+
+        # Stand-in for the application under test: create a notification with an action
+        Notify.init("Example application")
+        self.addCleanup(Notify.uninit)
+        notification = Notify.Notification.new("Download complete", "report.pdf")
+        invoked_actions = []
+        loop = GLib.MainLoop()
+
+        def on_action(_notification, action):
+            invoked_actions.append(action)
+            loop.quit()
+
+        notification.add_action("default", "Open", on_action)
+        notification.show()
+
+        # The mock records the method calls with their arguments
+        calls = self.mock.GetMethodCalls("Notify")
+        self.assertEqual(len(calls), 1)
+        _timestamp, (app_name, _replaces_id, _icon, summary, body, actions, _hints, _timeout) = calls[0]
+        self.assertEqual(app_name, "Example application")
+        self.assertEqual(summary, "Download complete")
+        self.assertEqual(body, "report.pdf")
+        self.assertEqual(actions, ["default", "Open"])
+
+        # The mock does not show notifications, so there is nothing to click on. Simulate
+        # that with the signal that the notification daemon sends when the user activates
+        # an action. The client only receives it when running its main loop.
+        self.mock.EmitSignal(MAIN_IFACE, "ActionInvoked", "us", [notification.props.id, "default"])
+        timeout = GLib.timeout_add(3000, loop.quit)
+        loop.run()
+        GLib.source_remove(timeout)
+        self.assertEqual(invoked_actions, ["default"])
 
 
 if __name__ == "__main__":

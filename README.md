@@ -106,6 +106,11 @@ Let's walk through:
      same bus for all tests, so doing this once in `setUpClass()`
      instead of `setUp()` is enough.
 
+     This also points `$DBUS_SYSTEM_BUS_ADDRESS` to the local bus, so that
+     the program under test uses it. Start the program afterwards: a program
+     or library which connected to the bus before keeps its connection to the
+     real system bus.
+
  -   `setUp()` spawns the mock D-Bus server process for an initial
      `/org/freedesktop/login1` object with an `org.freedesktop.login1`
      D-Bus interface on the system bus. We capture its stdout to be
@@ -343,7 +348,7 @@ A template can be loaded from these locations:
 
 ## More Examples
 
-Have a look at the test suite for two real-live use cases:
+Have a look at the test suite for real-life use cases:
 
  -   `tests/test_upower.py` simulates upowerd, in a more complete way
      than in above example and using the `upower` template. It verifies
@@ -352,6 +357,8 @@ Have a look at the test suite for two real-live use cases:
      all available functionality, such as adding additional objects,
      properties, multiple methods, input arguments, return values, code
      in methods, sending signals, raising exceptions, and introspection.
+ -   `tests/test_notification_daemon.py` inspects a libnotify notification and
+     simulates activating its action.
 
 ## Documentation
 
