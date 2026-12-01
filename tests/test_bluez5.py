@@ -232,6 +232,18 @@ class TestBlueZ5(dbusmock.DBusTestCase):
             },
         )
 
+    def test_discovery_without_filter(self):
+        path = self.dbusmock_bluez.AddAdapter("hci0", "my-computer")
+        adapter = dbus.Interface(self.dbus_con.get_object("org.bluez", path), "org.bluez.Adapter1")
+        props = dbus.Interface(self.dbus_con.get_object("org.bluez", path), dbus.PROPERTIES_IFACE)
+
+        adapter.StartDiscovery()
+        self.assertEqual(props.Get("org.bluez.Adapter1", "Discovering"), True)
+        self.assertEqual(props.Get("org.bluez.Adapter1", "Discoverable"), False)
+
+        adapter.StopDiscovery()
+        self.assertEqual(props.Get("org.bluez.Adapter1", "Discovering"), False)
+
     def test_no_devices(self):
         # Add an adapter.
         adapter_name = "hci0"

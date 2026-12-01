@@ -142,7 +142,7 @@ def StartDiscovery(adapter):
     adapter.props[ADAPTER_IFACE]["Discovering"] = True
     # NOTE: discovery filter support is minimal to mock
     # the Discoverable discovery filter
-    if adapter.props[ADAPTER_IFACE]["DiscoveryFilter"] is not None:
+    if adapter.props[ADAPTER_IFACE].get("DiscoveryFilter") is not None:
         adapter.props[ADAPTER_IFACE]["Discoverable"] = True
     adapter.EmitSignal(
         dbus.PROPERTIES_IFACE,
@@ -164,7 +164,7 @@ def StopDiscovery(adapter):
     adapter.props[ADAPTER_IFACE]["Discovering"] = False
     # NOTE: discovery filter support is minimal to mock
     # the Discoverable discovery filter
-    if adapter.props[ADAPTER_IFACE]["DiscoveryFilter"] is not None:
+    if adapter.props[ADAPTER_IFACE].get("DiscoveryFilter") is not None:
         adapter.props[ADAPTER_IFACE]["Discoverable"] = False
     adapter.EmitSignal(
         dbus.PROPERTIES_IFACE,
