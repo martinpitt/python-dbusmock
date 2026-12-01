@@ -134,7 +134,7 @@ def _wrap_in_dbus_variant(value):
     if type(value) in container_types:
         return value
     if type(value) in dbus_types:
-        return type(value)(value.conjugate(), variant_level=1)
+        return type(value)(value, variant_level=1)
     if isinstance(value, str):
         return dbus.String(value, variant_level=1)
     raise dbus.exceptions.DBusException(f"could not wrap type {type(value)}")
