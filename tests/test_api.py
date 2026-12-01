@@ -340,6 +340,8 @@ assert args[2] == 5
         self.dbus_mock.AddProperty("org.freedesktop.Test.Main", "intarray", dbus.Array([1, 2]))
         self.dbus_mock.AddProperty("org.freedesktop.Test.Main", "vardict", dbus.Dictionary({"a": 1}))
         self.dbus_mock.AddProperty("org.freedesktop.Test.Main", "struct", dbus.Struct((1, "a")))
+        self.dbus_mock.AddProperty("org.freedesktop.Test.Main", "path", dbus.ObjectPath("/a"))
+        self.dbus_mock.AddProperty("org.freedesktop.Test.Main", "sig", dbus.Signature("s"))
 
         changes = [
             {
@@ -354,6 +356,10 @@ assert args[2] == 5
             },
             {
                 "struct": (2, "b"),
+            },
+            {
+                "path": dbus.ObjectPath("/b"),
+                "sig": dbus.Signature("i"),
             },
             {
                 "intarray": [3, 7],
