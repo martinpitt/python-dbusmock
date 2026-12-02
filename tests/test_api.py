@@ -422,6 +422,26 @@ assert args[2] == 5
         os.write(pipe_write_fd, b"hello")
         self.assertEqual(os.read(fd, 10), b"hello")
 
+    def update_properties(self, changes):
+        """Call UpdateProperties() on the main interface, and return the changed properties of the signal"""
+
+        signals = []
+        ml = GLib.MainLoop()
+
+        def catch(_interface, changed, _invalidated):
+            signals.append(changed)
+            ml.quit()
+
+        match = self.dbus_con.add_signal_receiver(catch, "PropertiesChanged", dbus.PROPERTIES_IFACE, path="/")
+        self.dbus_mock.UpdateProperties("org.freedesktop.Test.Main", changes)
+        timeout = GLib.timeout_add(3000, ml.quit)
+        ml.run()
+        GLib.source_remove(timeout)
+        match.remove()
+
+        self.assertEqual(len(signals), 1)
+        return signals[0]
+
     def test_properties_unixfd(self):
         """property with UnixFd value"""
 
@@ -434,12 +454,27 @@ assert args[2] == 5
         # getting it twice works, the mock keeps its own fd
         self.assertPipeFd(self.dbus_props.Get("org.freedesktop.Test.Main", "fd"), pipe_w)
 
+        pipe2_r, pipe2_w = os.pipe()
+        self.addCleanup(os.close, pipe2_w)
+        changed = self.update_properties({"fd": dbus.types.UnixFd(pipe2_r)})
+        os.close(pipe2_r)
+        self.assertEqual(list(changed), ["fd"])
+        self.assertPipeFd(changed["fd"], pipe2_w)
+        self.assertPipeFd(self.dbus_props.Get("org.freedesktop.Test.Main", "fd"), pipe2_w)
+
     def test_properties_nested_variant(self):
         """property with variant value"""
 
         self.dbus_mock.AddProperty("", "nested", dbus.Int32(1, variant_level=2))
         nested = self.dbus_props.Get("org.freedesktop.Test.Main", "nested")
         self.assertEqual(nested, 1)
+        self.assertEqual(nested.variant_level, 2)
+
+        changed = self.update_properties({"nested": dbus.Int32(2, variant_level=2)})
+        self.assertEqual(changed, {"nested": 2})
+        self.assertEqual(changed["nested"].variant_level, 2)
+        nested = self.dbus_props.Get("org.freedesktop.Test.Main", "nested")
+        self.assertEqual(nested, 2)
         self.assertEqual(nested.variant_level, 2)
 
     def test_introspection_methods(self):

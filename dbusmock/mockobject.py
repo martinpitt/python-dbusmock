@@ -106,39 +106,6 @@ def _format_args(args):
     return s
 
 
-def _wrap_in_dbus_variant(value):
-    dbus_types = [
-        dbus.types.ByteArray,
-        dbus.types.Int16,
-        dbus.types.ObjectPath,
-        dbus.types.UInt64,
-        dbus.types.Boolean,
-        dbus.types.Int32,
-        dbus.types.Signature,
-        dbus.types.UInt16,
-        dbus.types.UnixFd,
-        dbus.types.Byte,
-        dbus.types.Double,
-        dbus.types.Int64,
-        dbus.types.String,
-        dbus.types.UInt32,
-    ]
-    container_types = [
-        dbus.types.Array,
-        dbus.types.Struct,
-        dbus.types.Dictionary,
-    ]
-    if isinstance(value, dbus.String):
-        return dbus.String(str(value), variant_level=1)
-    if type(value) in container_types:
-        return value
-    if type(value) in dbus_types:
-        return type(value)(value, variant_level=1)
-    if isinstance(value, str):
-        return dbus.String(value, variant_level=1)
-    raise dbus.exceptions.DBusException(f"could not wrap type {type(value)}")
-
-
 def _unwrap_variant(value: Any) -> Any:
     """Return value with variant_level 1 reset to 0.
 
@@ -569,7 +536,8 @@ class DBusMockObject(dbus.service.Object):  # pylint: disable=too-many-instance-
                 raise dbus.exceptions.DBusException(f"property {name} not found", name=interface + ".NoSuchProperty")
 
             self._set_property(interface, name, value)
-            changed_props[name] = _wrap_in_dbus_variant(value)
+            # not value itself: _set_property() may have consumed it (UnixFd)
+            changed_props[name] = self.props[interface][name]
 
         self.EmitSignal(dbus.PROPERTIES_IFACE, "PropertiesChanged", "sa{sv}as", [interface, changed_props, []])
 
