@@ -8,7 +8,6 @@ __copyright__ = """
 (c) 2017 - 2022 Martin Pitt <martin@piware.de>
 """
 
-import copy
 import functools
 import importlib
 import importlib.util
@@ -138,6 +137,29 @@ def _wrap_in_dbus_variant(value):
     if isinstance(value, str):
         return dbus.String(value, variant_level=1)
     raise dbus.exceptions.DBusException(f"could not wrap type {type(value)}")
+
+
+def _unwrap_variant(value: Any) -> Any:
+    """Return value with variant_level 1 reset to 0.
+
+    Values received from a "v" argument have variant_level 1. That does not
+    change marshalling into a "v" argument, but Message.guess_signature()
+    returns "v" for them instead of the actual type. Other values (including
+    plain Python types and nested variants) are returned as they are.
+    """
+    if getattr(value, "variant_level", 0) != 1:
+        return value
+    if isinstance(value, dbus.types.UnixFd):
+        # UnixFd can only be constructed from an int or fileno() object, and
+        # dups it; take() transfers ownership of the original fd to us
+        fd = value.take()
+        try:
+            return dbus.types.UnixFd(fd)
+        finally:
+            os.close(fd)
+    if isinstance(value, (dbus.Array, dbus.Dictionary, dbus.Struct)):
+        return type(value)(value, signature=value.signature)
+    return type(value)(value)
 
 
 def _convert_args(signature: str, args: Tuple[Any, ...]) -> List[Any]:
@@ -525,13 +547,9 @@ class DBusMockObject(dbus.service.Object):  # pylint: disable=too-many-instance-
             self.AddMethod(interface, *method)
 
     def _set_property(self, interface, name, value):
-        # copy.copy removes one level of variant-ness, which means that the
-        # types get exported in introspection data correctly, but we can't do
-        # this for container types.
-        if not isinstance(value, (dbus.Dictionary, dbus.Array)):
-            value = copy.copy(value)
-
-        self.props.setdefault(interface, {})[name] = value
+        # values received over D-Bus come out of a "v" argument; unwrap them so that
+        # introspection guesses the actual type
+        self.props.setdefault(interface, {})[name] = _unwrap_variant(value)
 
     @dbus.service.method(MOCK_IFACE, in_signature="sa{sv}", out_signature="")
     def UpdateProperties(self, interface: str, properties: PropsType) -> None:

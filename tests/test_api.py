@@ -414,6 +414,34 @@ assert args[2] == 5
         )
         self.assertEqual(self.dbus_props.Get("org.freedesktop.Test.Main", "array"), ["second", "third"])
 
+    def assertPipeFd(self, unix_fd, pipe_write_fd):
+        """Check that a received UnixFd is the read end of the given pipe"""
+
+        fd = unix_fd.take()
+        self.addCleanup(os.close, fd)
+        os.write(pipe_write_fd, b"hello")
+        self.assertEqual(os.read(fd, 10), b"hello")
+
+    def test_properties_unixfd(self):
+        """property with UnixFd value"""
+
+        pipe_r, pipe_w = os.pipe()
+        self.addCleanup(os.close, pipe_w)
+        self.dbus_mock.AddProperty("", "fd", dbus.types.UnixFd(pipe_r))
+        os.close(pipe_r)
+
+        self.assertPipeFd(self.dbus_props.Get("org.freedesktop.Test.Main", "fd"), pipe_w)
+        # getting it twice works, the mock keeps its own fd
+        self.assertPipeFd(self.dbus_props.Get("org.freedesktop.Test.Main", "fd"), pipe_w)
+
+    def test_properties_nested_variant(self):
+        """property with variant value"""
+
+        self.dbus_mock.AddProperty("", "nested", dbus.Int32(1, variant_level=2))
+        nested = self.dbus_props.Get("org.freedesktop.Test.Main", "nested")
+        self.assertEqual(nested, 1)
+        self.assertEqual(nested.variant_level, 2)
+
     def test_introspection_methods(self):
         """dynamically added methods appear in introspection"""
 
@@ -449,6 +477,9 @@ assert args[2] == 5
 
         self.dbus_mock.AddProperty("", "Color", "yellow")
         self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Count", 5)
+        self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Names", dbus.Array(["a"], signature="s"))
+        self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Map", dbus.Dictionary({"a": 1}, signature="si"))
+        self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Any", dbus.Int32(1, variant_level=2))
 
         xml = ET.fromstring(self.obj_test.Introspect())
 
@@ -459,7 +490,15 @@ assert args[2] == 5
             }
 
         self.assertEqual(props("org.freedesktop.Test.Main"), {"Color": ("s", "readwrite")})
-        self.assertEqual(props("org.freedesktop.Test.Sub"), {"Count": ("i", "readwrite")})
+        self.assertEqual(
+            props("org.freedesktop.Test.Sub"),
+            {
+                "Count": ("i", "readwrite"),
+                "Names": ("as", "readwrite"),
+                "Map": ("a{si}", "readwrite"),
+                "Any": ("v", "readwrite"),
+            },
+        )
 
     def test_objects_map(self):
         """access global objects map"""
