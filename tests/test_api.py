@@ -17,6 +17,7 @@ import time
 import tracemalloc
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import dbus
 import dbus.mainloop.glib
@@ -449,21 +450,16 @@ assert args[2] == 5
         self.dbus_mock.AddProperty("", "Color", "yellow")
         self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Count", 5)
 
-        xml = self.obj_test.Introspect()
+        xml = ET.fromstring(self.obj_test.Introspect())
 
-        self.assertIn('<interface name="org.freedesktop.Test.Main">', xml)
-        self.assertIn('<interface name="org.freedesktop.Test.Sub">', xml)
-        # various Python versions use different attribute ordering
-        self.assertTrue(
-            '<property access="readwrite" name="Color" type="s" />' in xml
-            or '<property name="Color" type="s" access="readwrite" />' in xml,
-            xml,
-        )
-        self.assertTrue(
-            '<property access="readwrite" name="Count" type="i" />' in xml
-            or '<property name="Count" type="i" access="readwrite" />' in xml,
-            xml,
-        )
+        def props(interface):
+            return {
+                p.get("name"): (p.get("type"), p.get("access"))
+                for p in xml.iterfind(f"interface[@name='{interface}']/property")
+            }
+
+        self.assertEqual(props("org.freedesktop.Test.Main"), {"Color": ("s", "readwrite")})
+        self.assertEqual(props("org.freedesktop.Test.Sub"), {"Count": ("i", "readwrite")})
 
     def test_objects_map(self):
         """access global objects map"""
