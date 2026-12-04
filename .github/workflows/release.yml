@@ -30,8 +30,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-build python3-setuptools python3-setuptools-scm python3-venv
 
-      - name: Build release tarball
-        run: python3 -m build --sdist
+      - name: Build release distributions
+        run: python3 -m build
 
       - name: Sanity check
         run: |
