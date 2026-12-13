@@ -18,6 +18,7 @@ import unittest
 import dbus
 
 import dbusmock
+from dbusmock.templates.upower import BUS_NAME, DEVICE_IFACE
 
 UP_DEVICE_LEVEL_UNKNOWN = 0
 UP_DEVICE_LEVEL_NONE = 1
@@ -144,8 +145,8 @@ class TestUPower(dbusmock.DBusTestCase):
     def test_display_device_default(self):
         path = self.obj_upower.GetDisplayDevice()
         self.assertEqual(path, "/org/freedesktop/UPower/devices/DisplayDevice")
-        display_dev = self.dbus_con.get_object("org.freedesktop.UPower", path)
-        props = display_dev.GetAll("org.freedesktop.UPower.Device")
+        display_dev = self.dbus_con.get_object(BUS_NAME, path)
+        props = display_dev.GetAll(DEVICE_IFACE)
 
         # http://cgit.freedesktop.org/upower/tree/src/org.freedesktop.UPower.xml
         # defines the properties which are defined
@@ -175,8 +176,8 @@ class TestUPower(dbusmock.DBusTestCase):
         self.dbusmock.SetupDisplayDevice(2, 1, 50.0, 40.0, 80.0, 2.5, 3600, 1800, True, "half-battery", 3)
 
         path = self.obj_upower.GetDisplayDevice()
-        display_dev = self.dbus_con.get_object("org.freedesktop.UPower", path)
-        props = display_dev.GetAll("org.freedesktop.UPower.Device")
+        display_dev = self.dbus_con.get_object(BUS_NAME, path)
+        props = display_dev.GetAll(DEVICE_IFACE)
 
         # just some spot-checks, check all the values from upower -d
         self.assertEqual(props["Type"], 2)
