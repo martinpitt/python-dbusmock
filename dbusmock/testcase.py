@@ -99,7 +99,7 @@ class PrivateDBus:
         >>> with PrivateDBus(BusType.SESSION) as bus:
         >>>    do_something(bus)
 
-    Otherwise, `start()` and `stop()` manually.
+    Otherwise, :meth:`start` and :meth:`stop` manually.
     """
 
     def __init__(self, bustype: BusType):

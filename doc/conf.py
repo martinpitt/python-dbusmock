@@ -28,6 +28,9 @@ extensions = [
     "autoapi.extension",
 ]
 
+# `name` in docstrings links to that Python object; use ``name`` for other literals
+default_role = "py:obj"
+
 templates_path = ["_templates"]
 exclude_patterns = []
 
