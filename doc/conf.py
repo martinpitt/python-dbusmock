@@ -42,6 +42,8 @@ html_theme = "sphinx_rtd_theme"
 autoapi_dirs = ["../dbusmock"]
 autoapi_type = "python"
 autoapi_member_order = "bysource"
+# index.rst links to the dbusmock package directly; avoid an extra index page
+autoapi_add_toctree_entry = False
 autoapi_options = [
     "members",
     "undoc-members",
