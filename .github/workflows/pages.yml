@@ -21,21 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-
       - name: Install dependencies from pip
-        run: pip install sphinx sphinx-rtd-theme sphinx-autoapi myst-parser
+        run: python3 -m pip install sphinx sphinx-rtd-theme sphinx-autoapi myst-parser
 
       - name: Build with sphinx
-        run: sphinx-build -M html doc/ doc/
+        run: python3 -m sphinx -M html doc/ doc/
 
       - name: Move output to target directory
         run: mv doc/html public_html/
 
       - name: Upload pages artifact
         id: deployment
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public_html/
 
@@ -53,4 +50,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
