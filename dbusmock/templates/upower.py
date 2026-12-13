@@ -6,6 +6,13 @@ such as 'OnLowBattery' or the return value of 'SuspendAllowed',
 'HibernateAllowed', and 'GetCriticalAction' in "parameters".
 
 This provides the 1.0 D-Bus API of upower.
+
+Batteries from AddChargingBattery() and AddDischargingBattery() do not support
+charge thresholds, like upowerd on hardware without kernel support. To simulate
+one that does, set its ChargeThreshold{,Settings}Supported and
+Charge{Start,End}Threshold properties. The battery's EnableChargeThreshold()
+method then sets its ChargeThresholdEnabled property. Unlike upowerd itself,
+this does not aggregate automatically into the DisplayDevice.
 """
 
 # SPDX-License-Identifier: LGPL-3.0-or-later
@@ -26,6 +33,17 @@ MAIN_OBJ = "/org/freedesktop/UPower"
 MAIN_IFACE = "org.freedesktop.UPower"
 SYSTEM_BUS = True
 DEVICE_IFACE = "org.freedesktop.UPower.Device"
+
+
+def enable_charge_threshold(device, enable):
+    """EnableChargeThreshold() battery method"""
+    if not device.props[DEVICE_IFACE]["ChargeThresholdSupported"]:
+        raise dbus.exceptions.DBusException(
+            "setting battery charge thresholds is unsupported",
+            name="org.freedesktop.UPower.GeneralError",
+        )
+
+    device.Set(DEVICE_IFACE, "ChargeThresholdEnabled", enable)
 
 
 def load(mock, parameters):
@@ -81,6 +99,7 @@ def load(mock, parameters):
             "IconName": dbus.String(""),
             # LEVEL_NONE
             "WarningLevel": dbus.UInt32(1),
+            "ChargeThresholdEnabled": dbus.Boolean(False),
         },
         [
             ("Refresh", "", "", ""),
@@ -136,9 +155,17 @@ def add_battery(mock, device_name, model_name, percentage, props):
             "Energy": dbus.Double(percentage),
             # UP_DEVICE_KIND_BATTERY
             "Type": dbus.UInt32(2),
+            "ChargeStartThreshold": dbus.UInt32(0),
+            "ChargeEndThreshold": dbus.UInt32(0),
+            "ChargeThresholdEnabled": dbus.Boolean(False),
+            "ChargeThresholdSupported": dbus.Boolean(False),
+            # bit mask of UP_DEVICE_BATTERY_CHARGE_THRESHOLD_*
+            "ChargeThresholdSettingsSupported": dbus.UInt32(0),
             **props,
         },
-        [],
+        [
+            ("EnableChargeThreshold", "b", "", enable_charge_threshold),
+        ],
     )
     mock.EmitSignal(MAIN_IFACE, "DeviceAdded", "o", [path])
     return path
