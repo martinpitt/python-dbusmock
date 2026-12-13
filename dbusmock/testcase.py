@@ -119,7 +119,8 @@ class PrivateDBus:
       <type>{self.bustype.value}</type>
       <keep_umask/>
       <listen>unix:path={self._socket}</listen>
-      <!-- We do not add standard_{self.bustype.value}_servicedirs (i.e. we only have our private services directory). -->
+      <!-- We do not add standard_{self.bustype.value}_servicedirs
+           (i.e. we only have our private services directory). -->
       <servicedir>{self._servicedir}</servicedir>
       <policy context="default">
         <allow send_destination="*" eavesdrop="true"/>

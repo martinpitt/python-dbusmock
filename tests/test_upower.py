@@ -73,7 +73,8 @@ class TestUPower(dbusmock.DBusTestCase):
 
         self.assertRegex(
             self.p_mock.stdout.read(),
-            b'emit /org/freedesktop/UPower org.freedesktop.UPower.DeviceAdded "/org/freedesktop/UPower/devices/mock_AC"\n',
+            b"emit /org/freedesktop/UPower org.freedesktop.UPower.DeviceAdded "
+            b'"/org/freedesktop/UPower/devices/mock_AC"\n',
         )
 
         out = subprocess.check_output(["upower", "--dump"], text=True)
@@ -100,7 +101,8 @@ class TestUPower(dbusmock.DBusTestCase):
 
         self.assertRegex(
             self.p_mock.stdout.read(),
-            b'emit /org/freedesktop/UPower org.freedesktop.UPower.DeviceAdded "/org/freedesktop/UPower/devices/mock_BAT"\n',
+            b"emit /org/freedesktop/UPower org.freedesktop.UPower.DeviceAdded "
+            b'"/org/freedesktop/UPower/devices/mock_BAT"\n',
         )
 
         out = subprocess.check_output(["upower", "--dump"], text=True)
@@ -120,7 +122,8 @@ class TestUPower(dbusmock.DBusTestCase):
 
         self.assertRegex(
             self.p_mock.stdout.read(),
-            b'emit /org/freedesktop/UPower org.freedesktop.UPower.DeviceAdded "/org/freedesktop/UPower/devices/mock_BAT"\n',
+            b"emit /org/freedesktop/UPower org.freedesktop.UPower.DeviceAdded "
+            b'"/org/freedesktop/UPower/devices/mock_BAT"\n',
         )
 
         out = subprocess.check_output(["upower", "--dump"], text=True)

@@ -1158,7 +1158,8 @@ class TestServiceAutostart(dbusmock.DBusTestCase):
             "[D-BUS Service]\n"
             "Name=org.TestSystem\n"
             'Exec=/usr/bin/python3 -c "import sys; from gi.repository import GLib, Gio; '
-            "     Gio.bus_own_name(Gio.BusType.SYSTEM, 'org.TestSystem', 0, None, None, lambda *args: sys.exit(0)); "
+            "     Gio.bus_own_name(Gio.BusType.SYSTEM, 'org.TestSystem', 0, None, None, "
+            "lambda *args: sys.exit(0)); "
             '     GLib.MainLoop().run()"\n'
             "User=root"
         )
@@ -1167,7 +1168,8 @@ class TestServiceAutostart(dbusmock.DBusTestCase):
             "[D-BUS Service]\n"
             "Name=org.TestSession\n"
             'Exec=/usr/bin/python3 -c "import sys; from gi.repository import GLib, Gio; '
-            "     Gio.bus_own_name(Gio.BusType.SESSION, 'org.TestSession', 0, None, None, lambda *args: sys.exit(0)); "
+            "     Gio.bus_own_name(Gio.BusType.SESSION, 'org.TestSession', 0, None, None, "
+            "lambda *args: sys.exit(0)); "
             '     GLib.MainLoop().run()"\n'
             "User=root"
         )

@@ -42,7 +42,7 @@ __version__ = "{version}"
 version_scheme = 'post-release'
 
 [tool.pylint]
-format = { max-line-length = 130 }
+format = { max-line-length = 118 }
 "messages control" = { disable = ["invalid-name", "too-many-arguments", "too-many-positional-arguments"] }
 design = { max-args = 7, max-locals = 25,  max-public-methods = 25 }
 
@@ -53,7 +53,7 @@ module = ["dbus.*", "gi.repository", "dbusmock._version"]
 ignore_missing_imports = true
 
 [tool.ruff]
-line-length = 130
+line-length = 118
 preview = true
 
 [tool.ruff.lint]
