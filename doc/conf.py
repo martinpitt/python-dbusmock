@@ -31,6 +31,19 @@ extensions = [
 # `name` in docstrings links to that Python object; use ``name`` for other literals
 default_role = "py:obj"
 
+# External types in signatures and base classes; intersphinx could resolve them, but would need network access
+nitpick_ignore = [
+    ("py:class", "dbus.Bus"),
+    ("py:class", "dbus.bus.Connection"),
+    ("py:class", "dbus.connection.Connection"),
+    ("py:class", "dbus.proxies.ProxyObject"),
+    ("py:class", "pathlib.Path"),
+    ("py:class", "subprocess.Popen"),
+    ("py:obj", "dbus.service.Object"),
+    ("py:obj", "enum.Enum"),
+    ("py:obj", "unittest.TestCase"),
+]
+
 exclude_patterns = []
 
 # -- Options for HTML output -------------------------------------------------
