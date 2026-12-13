@@ -323,9 +323,9 @@ methods and the standard [dbus-python](https://dbus.freedesktop.org/doc/dbus-pyt
 decorator.
 
 To build your own template, you can copy
-[dbusmock/templates/SKELETON](./dbusmock/templates/SKELETON) to your
+[dbusmock/templates/SKELETON](https://github.com/martinpitt/python-dbusmock/blob/main/dbusmock/templates/SKELETON) to your
 new template file name and replace `CHANGEME` with the actual code/values.
-Look at [dbusmock/templates/upower.py](./dbusmock/templates/upower.py) for
+Look at [dbusmock/templates/upower.py](https://github.com/martinpitt/python-dbusmock/blob/main/dbusmock/templates/upower.py) for
 a real-life implementation.
 
 A template can be loaded from these locations:
@@ -337,7 +337,7 @@ A template can be loaded from these locations:
    This is intended for shipping reusable templates in distribution development
    packages. Load them by module name.
 
- * python-dbusmock [ships a set of widely applicable templates](./dbusmock/templates/)
+ * python-dbusmock [ships a set of widely applicable templates](https://github.com/martinpitt/python-dbusmock/tree/main/dbusmock/templates)
    which are collaboratively maintained, like the `upower` one in the example
    above. Load them by module name.
 
@@ -385,7 +385,7 @@ In CI, the unit tests run in containers. You can run them locally with e.g.
 
     tests/run registry.fedoraproject.org/fedora:latest
 
-Check the [unit-tests GitHub workflow](.github/workflows/tests.yml) for the
+Check the [unit-tests GitHub workflow](https://github.com/martinpitt/python-dbusmock/blob/main/.github/workflows/tests.yml) for the
 operating systems/container images on which python-dbusmock is tested and
 supported.
 
