@@ -374,7 +374,7 @@ class DBusTestCase(unittest.TestCase):
         This is a legacy method kept for backwards compatibility,
         use SpawnedMock.spawn_with_template() instead.
         """
-        if system_bus is not None:  # ruff: ignore[if-else-block-instead-of-if-exp]
+        if system_bus is not None:  # ruff: ignore[if-else-assignment-to-same-variable]
             bustype = BusType.SYSTEM if system_bus else BusType.SESSION
         else:
             bustype = None
@@ -544,10 +544,9 @@ class SpawnedMock:
 
         is_object_manager = module.IS_OBJECT_MANAGER if hasattr(module, "IS_OBJECT_MANAGER") else False
 
-        if is_object_manager and not hasattr(module, "MAIN_IFACE"):  # ruff: ignore[if-else-block-instead-of-if-exp]
-            interface_name = OBJECT_MANAGER_IFACE
-        else:
-            interface_name = module.MAIN_IFACE
+        interface_name = (
+            OBJECT_MANAGER_IFACE if is_object_manager and not hasattr(module, "MAIN_IFACE") else module.MAIN_IFACE
+        )
 
         if bustype is None:
             bustype = BusType.SYSTEM if module.SYSTEM_BUS else BusType.SESSION

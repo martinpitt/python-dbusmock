@@ -219,7 +219,7 @@ class DBusMockObject(dbus.service.Object):  # pylint: disable=too-many-instance-
         self._template_parameters: Optional[PropsType] = None
 
         # pylint: disable=consider-using-with
-        self.logfile = open(logfile, "wb") if logfile else None  # ruff: ignore[open-file-with-context-handler]
+        self.logfile = open(logfile, "wb") if logfile else None  # ruff: ignore[open-file-without-context-manager]
         self.is_logfile_owner = True
         self.call_log: List[CallLogType] = []
         self.mock_data = mock_data
