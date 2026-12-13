@@ -31,20 +31,13 @@ extensions = [
 # `name` in docstrings links to that Python object; use ``name`` for other literals
 default_role = "py:obj"
 
-templates_path = ["_templates"]
 exclude_patterns = []
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_rtd_theme"
-html_static_path = ["_static"]
 
-
-apidoc_module_dir = "../dbusmock"
-apidoc_output_dir = "."
-apidoc_separate_modules = True
-apidoc_excluded_paths = ["tests"]
 
 autoapi_dirs = ["../dbusmock"]
 autoapi_type = "python"
