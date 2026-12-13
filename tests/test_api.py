@@ -422,8 +422,8 @@ assert args[2] == 5
         os.write(pipe_write_fd, b"hello")
         self.assertEqual(os.read(fd, 10), b"hello")
 
-    def update_properties(self, changes):
-        """Call UpdateProperties() on the main interface, and return the changed properties of the signal"""
+    def properties_changed(self, method, *args):
+        """Call method(*args), and return the changed properties of the PropertiesChanged signal"""
 
         signals = []
         ml = GLib.MainLoop()
@@ -433,7 +433,7 @@ assert args[2] == 5
             ml.quit()
 
         match = self.dbus_con.add_signal_receiver(catch, "PropertiesChanged", dbus.PROPERTIES_IFACE, path="/")
-        self.dbus_mock.UpdateProperties("org.freedesktop.Test.Main", changes)
+        method(*args)
         timeout = GLib.timeout_add(3000, ml.quit)
         ml.run()
         GLib.source_remove(timeout)
@@ -456,11 +456,23 @@ assert args[2] == 5
 
         pipe2_r, pipe2_w = os.pipe()
         self.addCleanup(os.close, pipe2_w)
-        changed = self.update_properties({"fd": dbus.types.UnixFd(pipe2_r)})
+        changed = self.properties_changed(
+            self.dbus_mock.UpdateProperties, "org.freedesktop.Test.Main", {"fd": dbus.types.UnixFd(pipe2_r)}
+        )
         os.close(pipe2_r)
         self.assertEqual(list(changed), ["fd"])
         self.assertPipeFd(changed["fd"], pipe2_w)
         self.assertPipeFd(self.dbus_props.Get("org.freedesktop.Test.Main", "fd"), pipe2_w)
+
+        pipe3_r, pipe3_w = os.pipe()
+        self.addCleanup(os.close, pipe3_w)
+        changed = self.properties_changed(
+            self.dbus_props.Set, "org.freedesktop.Test.Main", "fd", dbus.types.UnixFd(pipe3_r)
+        )
+        os.close(pipe3_r)
+        self.assertEqual(list(changed), ["fd"])
+        self.assertPipeFd(changed["fd"], pipe3_w)
+        self.assertPipeFd(self.dbus_props.Get("org.freedesktop.Test.Main", "fd"), pipe3_w)
 
     def test_properties_nested_variant(self):
         """property with variant value"""
@@ -470,7 +482,9 @@ assert args[2] == 5
         self.assertEqual(nested, 1)
         self.assertEqual(nested.variant_level, 2)
 
-        changed = self.update_properties({"nested": dbus.Int32(2, variant_level=2)})
+        changed = self.properties_changed(
+            self.dbus_mock.UpdateProperties, "org.freedesktop.Test.Main", {"nested": dbus.Int32(2, variant_level=2)}
+        )
         self.assertEqual(changed, {"nested": 2})
         self.assertEqual(changed["nested"].variant_level, 2)
         nested = self.dbus_props.Get("org.freedesktop.Test.Main", "nested")
@@ -515,6 +529,8 @@ assert args[2] == 5
         self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Names", dbus.Array(["a"], signature="s"))
         self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Map", dbus.Dictionary({"a": 1}, signature="si"))
         self.dbus_mock.AddProperty("org.freedesktop.Test.Sub", "Any", dbus.Int32(1, variant_level=2))
+        self.dbus_props.Set("org.freedesktop.Test.Main", "Color", "blue")
+        self.assertEqual(self.dbus_props.Get("org.freedesktop.Test.Main", "Color"), "blue")
 
         xml = ET.fromstring(self.obj_test.Introspect())
 

@@ -302,6 +302,7 @@ class DBusMockObject(dbus.service.Object):  # pylint: disable=too-many-instance-
                 "no such property " + property_name, name=self.interface + ".UnknownProperty"
             )
 
+        value = _unwrap_variant(value)
         iface_props[property_name] = value
 
         self.EmitSignal(
