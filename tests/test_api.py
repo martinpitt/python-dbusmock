@@ -43,6 +43,8 @@ class TestAPI(dbusmock.DBusTestCase):
     def setUp(self):
         # pylint: disable=consider-using-with
         self.mock_log = tempfile.NamedTemporaryFile()  # ruff: ignore[open-file-without-context-manager]
+        # Avoid ResourceWarning (noisy, but decided by Python devs)
+        self.addCleanup(self.mock_log.close)
         self.p_mock = self.spawn_server(
             "org.freedesktop.Test", "/", "org.freedesktop.Test.Main", stdout=self.mock_log
         )
