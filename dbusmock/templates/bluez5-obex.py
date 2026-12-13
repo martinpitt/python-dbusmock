@@ -63,7 +63,7 @@ def CreateSession(self, destination, args):
 
     The destination must be the address of the destination Bluetooth device.
     The given arguments must be a map from well-known keys to values,
-    containing at least the `Target` key, whose value must be `PBAP` (other
+    containing at least the ``Target`` key, whose value must be ``PBAP`` (other
     keys and values are accepted by the real daemon, but not by this mock
     daemon at the moment). If the target is missing or incorrect, an
     Unsupported error is returned on the bus.

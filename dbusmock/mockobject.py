@@ -326,8 +326,6 @@ class DBusMockObject(dbus.service.Object):  # pylint: disable=too-many-instance-
         :param methods: An array of 4-tuples (name, in_sig, out_sig, code) describing
                  methods to add to "interface"; see AddMethod() for details of
                  the tuple values
-
-        Keyword Arguments:
         :param mock_class: A DBusMockObject derived class name (this is only possible
               when the method is not called via dbus)
         :param mock_data: Additional data which will be passed to the DBusMockObject
@@ -584,7 +582,7 @@ class DBusMockObject(dbus.service.Object):  # pylint: disable=too-many-instance-
         properties for the tests, and not the skeleton of common properties,
         interfaces, and methods.
 
-        :param template: Name of the template to load or the full path to a *.py file
+        :param template: Name of the template to load or the full path to a ``*.py`` file
                          for custom templates. See "pydoc dbusmock.templates" for a
                          list of available templates from python-dbusmock package, and
                          "pydoc dbusmock.templates.NAME" for documentation about
