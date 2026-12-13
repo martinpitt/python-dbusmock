@@ -9,8 +9,10 @@ __copyright__ = """
 import glob
 import importlib.util
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
@@ -64,6 +66,30 @@ class StaticCodeTests(unittest.TestCase):
             subprocess.check_call(["black", "--check", "--diff", "."])
         except FileNotFoundError:
             self.skipTest("black not available, skipping")
+
+    @unittest.skipUnless(
+        all(importlib.util.find_spec(m) for m in ["sphinx", "autoapi", "myst_parser", "sphinx_rtd_theme"]),
+        "sphinx or its extensions not available, skipping",
+    )
+    def test_sphinx(self):
+        # autoapi writes generated sources into doc/, but the source tree may be read-only
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree("doc", os.path.join(tmp, "doc"))
+            shutil.copytree("dbusmock", os.path.join(tmp, "dbusmock"))
+            shutil.copy("README.md", tmp)
+            subprocess.check_call(
+                [
+                    sys.executable,
+                    "-m",
+                    "sphinx",
+                    "--quiet",
+                    "--nitpicky",
+                    "--fail-on-warning",
+                    "--builder=html",
+                    os.path.join(tmp, "doc"),
+                    os.path.join(tmp, "html"),
+                ]
+            )
 
 
 if __name__ == "__main__":
