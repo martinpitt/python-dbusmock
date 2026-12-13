@@ -558,4 +558,6 @@ class SpawnedMock:
         if not parameters:
             parameters = dbus.Dictionary({}, signature="sv")
         server.obj.AddTemplate(template, parameters, dbus_interface=MOCK_IFACE)
-        return server
+        # server.obj got introspected before the template was loaded; a new proxy knows the template's
+        # method signatures, so that dbus-python does not need to guess them from the arguments
+        return cls(process=server.process, obj=bustype.get_connection().get_object(module.BUS_NAME, module.MAIN_OBJ))
