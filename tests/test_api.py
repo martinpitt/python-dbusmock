@@ -796,7 +796,8 @@ MAIN_IFACE = 'universe.Ultimate'
 SYSTEM_BUS = False
 
 def load(mock, parameters):
-    mock.AddMethods(MAIN_IFACE, [('Answer', 's', 'i', 'ret = 42')])
+    mock.AddMethods(MAIN_IFACE, [('Answer', 's', 'i', 'ret = 42'),
+                                 ('Echo', 'a{sv}', 'a{sv}', 'ret = args[0]')])
 """)
             my_template.flush()
             p_mock, dbus_ultimate = self.spawn_server_template(my_template.name, stdout=subprocess.PIPE)
@@ -821,6 +822,11 @@ def load(mock, parameters):
 
         self.assertEqual(dbus_ultimate.Answer("foo"), 42)
         self.assertEqual(dbus_ultimate.Answer("bar"), 42)
+        # the proxy introspected the template methods' signatures, and does not guess them from the arguments
+        self.assertEqual(
+            dbus_ultimate.Echo({"b": True, "u": dbus.UInt32(3)}, dbus_interface="universe.Ultimate"),
+            {"b": True, "u": 3},
+        )
 
         # should appear in introspection
         xml = dbus_ultimate.Introspect()
